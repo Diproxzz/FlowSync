@@ -858,10 +858,18 @@ export function DebtorListView({
         {/* Printable Letterhead (Only visible when printing) */}
         <div className="hidden print:block p-4 border-b border-black text-black">
           <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-xl font-black tracking-tight">INDOBEST</h1>
-              <p className="text-xs">19/10/2, GOBINDA KHATICK ROAD, KOLKATA-700046</p>
-              <p className="text-xs font-mono">GSTIN: 19AAACR6862N1ZP &bull; Phone: 8240892993</p>
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/indobest-logo.png"
+                alt="Indobest"
+                className="h-11 w-auto object-contain"
+              />
+              <div>
+                <h1 className="text-xl font-black tracking-tight">INDOBEST</h1>
+                <p className="text-xs">19/10/2, GOBINDA KHATICK ROAD, KOLKATA-700046</p>
+                <p className="text-xs font-mono">GSTIN: 19AAACR6862N1ZP &bull; Phone: 8240892993</p>
+              </div>
             </div>
             <div className="text-right">
               <h2 className="text-base font-bold uppercase">Schedule of Sundry Debtors</h2>

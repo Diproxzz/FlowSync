@@ -73,7 +73,7 @@ export async function GET(request: NextRequest) {
       return new Response(fileBuffer, {
         status: 200,
         headers: {
-          "Content-Disposition": `attachment; filename="flowsync-profile-backup-${dateStr}.json"`,
+          "Content-Disposition": `attachment; filename="Indobest backup ${dateStr}.json"`,
           "Content-Type": "application/json",
           "Cache-Control": "no-store, max-age=0",
         },

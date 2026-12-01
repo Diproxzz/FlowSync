@@ -42,6 +42,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/icon") ||
     pathname === "/logo.png" ||
     pathname === "/logo.jpg" ||
+    pathname === "/indobest-logo.png" ||
     pathname === "/wisp.png"
   ) {
     // If user is already authenticated and visits /login, redirect to workspace

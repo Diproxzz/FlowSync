@@ -1,8 +1,9 @@
 export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { computeRunningBalances, calculatePeriodOpening } from "@/lib/ledger/balances";
+import { computeRunningBalances, calculatePeriodOpening, calculateStatementTotals } from "@/lib/ledger/balances";
 import { formatParticularsText } from "@/lib/ledger/particulars";
+import { generateStatementPdf } from "@/lib/ledger/pdf/generate-statement-pdf";
 import { requireFoundingReadResponse } from "@/lib/auth/session";
 
 export async function GET(
@@ -16,6 +17,7 @@ export async function GET(
     const { searchParams } = new URL(req.url);
     const fromParam = searchParams.get("from");
     const toParam = searchParams.get("to");
+    const format = (searchParams.get("format") || "csv").toLowerCase();
 
     const account = await prisma.ledgerAccount.findUnique({
       where: { id: accountId },
@@ -57,6 +59,64 @@ export async function GET(
     });
 
     const rows = computeRunningBalances(periodEntries as any, periodOpening);
+
+    if (format === "pdf") {
+      const statementTotals = calculateStatementTotals(periodEntries as any, periodOpening);
+      const pdfEntries = rows.map((r) => {
+        const part = formatParticularsText({
+          entryType: r.entry.entry_type as any,
+          docNo: r.entry.doc_no,
+          paymentMode: r.entry.payment_mode as any,
+          instrumentNo: r.entry.instrument_no,
+          instrumentDate: r.entry.instrument_date
+            ? r.entry.instrument_date.toISOString().slice(0, 10)
+            : null,
+          referencedDocs: r.entry.referenced_docs,
+          particularsRaw: r.entry.particulars_raw,
+          narration: r.entry.narration,
+        });
+
+        return {
+          date: r.entry.entry_date.toISOString().slice(0, 10),
+          particulars: part,
+          debit: Number(r.entry.debit) || 0,
+          credit: Number(r.entry.credit) || 0,
+          runningBalance: Math.abs(r.runningBalance),
+          balanceSide: r.balanceSide,
+        };
+      });
+
+      const party = account.customer || account.supplier;
+      const pdfBuffer = await generateStatementPdf({
+        accountName: account.display_name,
+        gstin: party?.gstin || null,
+        stateCode: party?.state_code || "19",
+        address: party?.address || null,
+        periodFrom: fromDate.toISOString().slice(0, 10),
+        periodTo: toDate.toISOString().slice(0, 10),
+        openingBalance: statementTotals.openingBalance,
+        openingSide: statementTotals.openingSide,
+        periodDebit: statementTotals.periodDebit,
+        periodCredit: statementTotals.periodCredit,
+        totalDebitWithOpening: statementTotals.totalDebitWithOpening,
+        totalCreditWithOpening: statementTotals.totalCreditWithOpening,
+        closingBalance: statementTotals.closingBalance,
+        closingSide: statementTotals.closingSide,
+        entries: pdfEntries,
+      });
+
+      const safeTitle = account.display_name.replace(/[/\\?%*:|"<>]/g, "").trim() || "Account";
+      const pdfFilename = `${safeTitle} Statement.pdf`;
+
+      return new NextResponse(new Uint8Array(pdfBuffer), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `attachment; filename="${pdfFilename}"`,
+          "Cache-Control": "no-store, max-age=0",
+        },
+      });
+    }
 
     const headers = [
       "Date",

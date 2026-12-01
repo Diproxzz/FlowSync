@@ -209,9 +209,17 @@ export function Sidebar() {
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo.png"
+            src={
+              session?.isAdmin && !session?.isReadOnly
+                ? "/logo.png"
+                : "/indobest-logo.png"
+            }
             alt="Logo"
-            className="h-7 w-auto object-contain"
+            className={
+              session?.isAdmin && !session?.isReadOnly
+                ? "h-7 w-auto object-contain"
+                : "h-8 w-auto object-contain bg-white rounded-md p-0.5 shadow-xs"
+            }
           />
           <div className="flex flex-col">
             <span className="font-bold text-sm leading-tight text-ink tracking-tight">

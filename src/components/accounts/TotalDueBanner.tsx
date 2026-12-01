@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { formatINR } from "@/lib/format";
-import { PlusCircle, Copy, Check, Printer, AlertTriangle } from "lucide-react";
+import { PlusCircle, Copy, Check, Printer, Download, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TotalDueBannerProps {
@@ -14,6 +14,7 @@ interface TotalDueBannerProps {
   oldestBillDate?: string | null;
   onAddReceipt?: () => void;
   onPrint?: () => void;
+  onDownload?: () => void;
 }
 
 export function TotalDueBanner({
@@ -25,6 +26,7 @@ export function TotalDueBanner({
   oldestBillDate,
   onAddReceipt,
   onPrint,
+  onDownload,
 }: TotalDueBannerProps) {
   const [copied, setCopied] = useState(false);
   const isCustomer = accountType === "CUSTOMER";
@@ -159,6 +161,17 @@ export function TotalDueBanner({
             >
               <Printer className="w-3.5 h-3.5 text-ink-3" />
               <span>Print</span>
+            </button>
+          )}
+
+          {onDownload && (
+            <button
+              type="button"
+              onClick={onDownload}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-border bg-surface hover:bg-surface-2 transition-colors text-ink"
+            >
+              <Download className="w-3.5 h-3.5 text-ink-3" />
+              <span>Download</span>
             </button>
           )}
 

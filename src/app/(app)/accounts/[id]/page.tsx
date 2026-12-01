@@ -176,6 +176,18 @@ export default function AccountStatementPage() {
     document.body.removeChild(link);
   };
 
+  const handleDownloadPdf = () => {
+    const query = new URLSearchParams({ format: "pdf" });
+    if (fromDate) query.set("from", fromDate);
+    if (toDate) query.set("to", toDate);
+    const link = document.createElement("a");
+    link.href = `/api/ledger/export/${accountId}?${query.toString()}`;
+    link.download = `${account?.displayName || "Account"} Statement.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const handlePrint = () => {
     const originalTitle = document.title;
     document.title = "";
@@ -400,6 +412,7 @@ export default function AccountStatementPage() {
           oldestBillDate={statementData.summary?.oldestBillDate}
           onAddReceipt={() => setIsReceiptModalOpen(true)}
           onPrint={handlePrint}
+          onDownload={handleDownloadPdf}
         />
       </div>
 

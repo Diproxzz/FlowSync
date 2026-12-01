@@ -29,6 +29,12 @@ export function StatementHeader({ account, period }: StatementHeaderProps) {
     <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-4 print:p-4 print:space-y-3 print:border-black print:rounded-none print:shadow-none print:break-inside-avoid">
       {/* Letterhead Banner */}
       <div className="text-center border-b border-border pb-4 space-y-1 print:pb-2.5 print:border-black">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/indobest-logo.png"
+          alt="Indobest"
+          className="h-16 w-auto mx-auto object-contain mb-1.5 bg-white rounded-lg p-1.5 print:p-0 print:bg-transparent"
+        />
         <h2 className="text-xl font-black tracking-tight text-foreground font-mono uppercase print:text-lg print:text-black">
           INDOBEST
         </h2>

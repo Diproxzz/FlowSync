@@ -100,9 +100,9 @@ export function Topbar({ title }: TopbarProps) {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/logo.png"
-                  alt="Logo"
-                  className="h-7 w-auto object-contain group-hover:scale-105 transition"
+                  src="/indobest-logo.png"
+                  alt="Indobest"
+                  className="h-8 w-auto object-contain bg-white rounded-md p-0.5 shadow-xs group-hover:scale-105 transition"
                 />
                 <ChevronRight className="w-3.5 h-3.5 text-ink-3 group-hover:translate-x-0.5 transition" />
               </div>
