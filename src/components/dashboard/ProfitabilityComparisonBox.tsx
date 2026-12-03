@@ -101,7 +101,12 @@ export function ProfitabilityComparisonBox() {
     setFilterType(newType);
     let defaultVal = "";
     if (newType === "month") {
-      defaultVal = data?.options.months[0]?.key || "2026-11";
+      const currentMonthKey = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+      }).format(new Date()).slice(0, 7);
+      defaultVal = data?.options.months[0]?.key || currentMonthKey;
     } else if (newType === "quarter") {
       defaultVal = data?.options.quarters[2]?.key || "2026-Q3";
     } else if (newType === "cy") {

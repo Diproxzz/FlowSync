@@ -221,18 +221,29 @@ export async function GET(request: NextRequest) {
     const grossMarginPct = soldAmount > 0 ? ((soldAmount - purchaseAmount) / soldAmount) * 100 : 0;
     const markupPct = purchaseAmount > 0 ? ((soldAmount - purchaseAmount) / purchaseAmount) * 100 : 0;
 
-    // Available options list
+    // Available options list (dynamically generated up to the current calendar month in IST)
     const monthFormatter = new Intl.DateTimeFormat("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
-    const months = [
-      { key: "2026-11", label: monthFormatter.format(new Date(Date.UTC(2026, 10, 1))) },
-      { key: "2026-10", label: monthFormatter.format(new Date(Date.UTC(2026, 9, 1))) },
-      { key: "2026-09", label: monthFormatter.format(new Date(Date.UTC(2026, 8, 1))) },
-      { key: "2026-08", label: monthFormatter.format(new Date(Date.UTC(2026, 7, 1))) },
-      { key: "2026-07", label: monthFormatter.format(new Date(Date.UTC(2026, 6, 1))) },
-      { key: "2026-06", label: monthFormatter.format(new Date(Date.UTC(2026, 5, 1))) },
-      { key: "2026-05", label: monthFormatter.format(new Date(Date.UTC(2026, 4, 1))) },
-      { key: "2026-04", label: monthFormatter.format(new Date(Date.UTC(2026, 3, 1))) },
-    ];
+    const istDateParts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+    }).formatToParts(new Date());
+    const curYear = parseInt(istDateParts.find((p) => p.type === "year")?.value || String(new Date().getUTCFullYear()), 10);
+    const curMonth = parseInt(istDateParts.find((p) => p.type === "month")?.value || String(new Date().getUTCMonth() + 1), 10);
+
+    const months: { key: string; label: string }[] = [];
+    let y = curYear;
+    let m = curMonth;
+    while (y > 2026 || (y === 2026 && m >= 4)) {
+      const key = `${y}-${String(m).padStart(2, "0")}`;
+      const label = monthFormatter.format(new Date(Date.UTC(y, m - 1, 1)));
+      months.push({ key, label });
+      m -= 1;
+      if (m === 0) {
+        m = 12;
+        y -= 1;
+      }
+    }
 
     const quarters = [
       { key: "2026-Q1", label: "Q1 FY26-27 (Apr - Jun 2026)" },

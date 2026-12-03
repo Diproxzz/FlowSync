@@ -183,6 +183,75 @@ async function runProductionFixes() {
       console.log(`[Production Fixes] Cleaned ${updatedCust.count} customer test emails/phones.`);
     }
 
+    // 3b. Restore missing ledger entry for Rehanico Leather invoice IB26-27/0549
+    const rehanicoInv = await prisma.invoice.findFirst({
+      where: { invoice_number: "IB26-27/0549" },
+    });
+    if (rehanicoInv) {
+      const existingByInv = await prisma.ledgerEntry.findUnique({
+        where: { invoice_id: rehanicoInv.id },
+      });
+      if (!existingByInv) {
+        let rehanicoAccount = await prisma.ledgerAccount.findUnique({
+          where: { customer_id: rehanicoInv.customer_id },
+        });
+        if (!rehanicoAccount) {
+          rehanicoAccount = await prisma.ledgerAccount.create({
+            data: {
+              account_type: "CUSTOMER",
+              customer_id: rehanicoInv.customer_id,
+              display_name: rehanicoInv.customer_name_snapshot || "Rehanico Leather",
+              credit_days: 90,
+            },
+          });
+        }
+        const existingByDoc = await prisma.ledgerEntry.findFirst({
+          where: {
+            account_id: rehanicoAccount.id,
+            doc_no_norm: rehanicoInv.invoice_number_norm,
+            entry_type: "SALE_INVOICE",
+            is_void: false,
+          },
+        });
+        if (existingByDoc) {
+          await prisma.ledgerEntry.update({
+            where: { id: existingByDoc.id },
+            data: { invoice_id: rehanicoInv.id },
+          });
+        } else {
+          const lastOnDate = await prisma.ledgerEntry.findFirst({
+            where: { account_id: rehanicoAccount.id, entry_date: rehanicoInv.invoice_date },
+            orderBy: { sort_seq: "desc" },
+          });
+          await prisma.ledgerEntry.create({
+            data: {
+              account_id: rehanicoAccount.id,
+              entry_date: rehanicoInv.invoice_date,
+              sort_seq: (lastOnDate?.sort_seq || 0) + 1,
+              entry_type: "SALE_INVOICE",
+              debit: rehanicoInv.grand_total,
+              credit: 0,
+              doc_no: rehanicoInv.invoice_number,
+              doc_no_norm: rehanicoInv.invoice_number_norm,
+              invoice_id: rehanicoInv.id,
+              particulars_raw: `Bill No. ${rehanicoInv.invoice_number}`,
+              source: "INVOICE_AUTO",
+            },
+          });
+          if (
+            !rehanicoAccount.statement_through_date ||
+            rehanicoInv.invoice_date > rehanicoAccount.statement_through_date
+          ) {
+            await prisma.ledgerAccount.update({
+              where: { id: rehanicoAccount.id },
+              data: { statement_through_date: rehanicoInv.invoice_date },
+            });
+          }
+          console.log("[Production Fixes] Restored missing ledger entry for Rehanico IB26-27/0549.");
+        }
+      }
+    }
+
     // 4. Synchronize all business activity logs with invoice & ledger dates
     const syncScriptPath = "./sync-logs.js";
     try {
